@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Present Continuous - Interactive Practice</title>
+  <link href="https://cdn.jsdelivr.net/npm/fontsource-quicksand@5.0.17/index.css" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background: linear-gradient(135deg, #ffd6e7 0%, #c8b6ff 50%, #a8e6cf 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      color: #6b5b95;
+      margin-bottom: 20px;
+    }
+
+    header h1 {
+      font-size: 2.8rem;
+      text-shadow: 2px 2px 4px rgba(255,255,255,0.5);
+      margin-bottom: 10px;
+      color: #8b7ba8;
+    }
+
+    header p {
+      font-size: 1.3rem;
+      color: #7a6b8f;
+    }
+
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: rgba(255,255,255,0.85);
+      border: 3px solid #c8b6ff;
+      padding: 15px 30px;
+      border-radius: 25px;
+      cursor: pointer;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: #6b5b95;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(107, 91, 149, 0.2);
+    }
+
+    .tab-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(107, 91, 149, 0.3);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #ffd6e7 0%, #c8b6ff 100%);
+      border-color: #8b7ba8;
+      color: white;
+      transform: scale(1.05);
+    }
+
+    .tab-content {
+      display: none;
+      background: rgba(255,255,255,0.95);
+      border-radius: 25px;
+      padding: 40px;
+      box-shadow: 0 20px 60px rgba(107, 91, 149, 0.25);
+      border: 4px solid #fff;
+    }
+
+    .tab-content.active {
+      display: block;
+      animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .game-info {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+    }
+
+    .info-box {
+      background: linear-gradient(135deg, #ffd6e7 0%, #c8b6ff 100%);
+      padding: 12px 30px;
+      border-radius: 30px;
+      color: #6b5b95;
+      font-weight: bold;
+      box-shadow: 0 4px 15px rgba(107, 91, 149, 0.2);
+      font-size: 1.1rem;
+    }
+
+    .info-box span {
+      font-size: 1.6rem;
+      margin-right: 8px;
+    }
+
+    /* Match Pair Styles */
+    .game-area {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+    }
+
+    .column {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .column-title {
+      text-align: center;
+      color: #8b7ba8;
+      font-size: 1.5rem;
+      font-weight: bold;
+      padding: 15px;
+      background: linear-gradient(135deg, #ffd6e7 0%, #c8b6ff 100%);
+      border-radius: 15px;
+      box-shadow: 0 4px 15px rgba(107, 91, 149, 0.2);
+    }
+
+    .card {
+      background: #fff;
+      border: 4px solid #f0e6ff;
+      border-radius: 20px;
+      padding: 20px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    }
+
+    .card:hover {
+      transform: translateY(-5px) scale(1.02);
+      box-shadow: 0 10px 30px rgba(107, 91, 149, 0.25);
+      border-color: #c8b6ff;
+    }
+
+    .card.selected {
+      border-color: #8b7ba8;
+      background: linear-gradient(135deg, #f0e6ff 0%, #ffd6e7 100%);
+      transform: scale(1.03);
+    }
+
+    .card.matched {
+      border-color: #28a745;
+      background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+      opacity: 0.7;
+      cursor: default;
+    }
+
+    .card.wrong {
+      border-color: #dc3545;
+      background: linear-gradient(135deg, #f8d7da 0%, #f5c6cb 100%);
+      animation: shake 0.5s;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-10px); }
+      75% { transform: translateX(10px); }
+    }
+
+    .card-image {
+      width: 140px;
+      height: 140px;
+      border-radius: 15px;
+      object-fit: cover;
+      border: 3px solid #e9ecef;
+      flex-shrink: 0;
+    }
+
+    .card-text {
+      font-size: 1.2rem;
+      color: #5a4a6d;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .card-number {
+      width: 45px;
+      height: 45px;
+      background: linear-gradient(135deg, #ffd6e7 0%, #c8b6ff 100%);
+      color: #6b5b95;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+
+    /* Fill in Blank Styles */
+    .fill-questions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+      gap: 25px;
+    }
+
+    .fill-question {
+      background: #fff;
+      border: 4px solid #f0e6ff;
+      border-radius: 20px;
+      padding: 25px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    }
+
+    .fill-question img {
+      width: 120px;
+      height: 120px;
+      border-radius: 15px;
+      object-fit: cover;
+      border: 3px solid #e9ecef;
+      margin-bottom: 15px;
+    }
+
+    .fill-question p {
+      font-size: 1.3rem;
+      color: #5a4a6d;
+      margin-bottom: 15px;
+      line-height: 1.6;
+    }
+
+    .fill-question input {
+      width: 100%;
+      padding: 15px 20px;
+      font-size: 1.2rem;
+      border: 3px solid #c8b6ff;
+      border-radius: 15px;
+      font-family: 'Quicksand', sans-serif;
+      transition: all 0.3s ease;
+    }
+
+    .fill-question input:focus {
+      outline: none;
+      border-color: #8b7ba8;
+      box-shadow: 0 0 15px rgba(139, 123, 168, 0.3);
+    }
+
+    .fill-question input.correct {
+      border-color: #28a745;
+      background: #d4edda;
+    }
+
+    .fill-question input.wrong {
+      border-color: #dc3545;
+      background: #f8d7da;
+    }
+
+    .check-btn {
+      background: linear-gradient(135deg, #ffd6e7 0%, #c8b6ff 100%);
+      color: #6b5b95;
+      border: none;
+      padding: 15px 40px;
+      font-size: 1.2rem;
+      border-radius: 30px;
+      cursor: pointer;
+      font-family: 'Quicksand', sans-serif;
+      font-weight: bold;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 20px rgba(107, 91, 149, 0.3);
+      margin-top: 15px;
+    }
+
+    .check-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 30px rgba(107, 91, 149, 0.4);
+    }
+
+    /* Multiple Choice Styles */
+    .mc-questions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(550px, 1fr));
+      gap: 25px;
+    }
+
+    .mc-question {
+      background: #fff;
+      border: 4px solid #f0e6ff;
+      border-radius: 20px;
+      padding: 25px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    }
+
+    .mc-question img {
+      width: 130px;
+      height: 130px;
+      border-radius: 15px;
+      object-fit: cover;
+      border: 3px solid #e9ecef;
+      margin-bottom: 15px;
+    }
+
+    .mc-question p {
+      font-size: 1.3rem;
+      color: #5a4a6d;
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+
+    .mc-options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .mc-option {
+      background: #f8f9fa;
+      border: 3px solid #e9ecef;
+      padding: 15px 20px;
+      border-radius: 15px;
+      cursor: pointer;
+      font-size: 1.15rem;
+      color: #5a4a6d;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      font-family: 'Quicksand', sans-serif;
+    }
+
+    .mc-option:hover {
+      background: #f0e6ff;
+      border-color: #c8b6ff;
+      transform: translateX(5px);
+    }
+
+    .mc-option.selected {
+      background: linear-gradient(135deg, #ffd6e7 0%, #c8b6ff 100%);
+      border-color: #8b7ba8;
+      color: white;
+    }
+
+    .mc-option.correct {
+      background: #d4edda;
+      border-color: #28a745;
+      color: #155724;
+    }
+
+    .mc-option.wrong {
+      background: #f8d7da;
+      border-color: #dc3545;
+      color: #721c24;
+    }
+
+    /* Progress Bar */
+    .progress-bar {
+      width: 100%;
+      height: 15px;
+      background: #e9ecef;
+      border-radius: 10px;
+      margin-top: 25px;
+      overflow: hidden;
+      box-shadow: inset 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #ffd6e7, #c8b6ff, #a8e6cf);
+      width: 0%;
+      transition: width 0.5s ease;
+      border-radius: 10px;
+    }
+
+    /* Success Modal */
+    .success-message {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0);
+      background: white;
+      padding: 50px 70px;
+      border-radius: 30px;
+      text-align: center;
+      box-shadow: 0 30px 80px rgba(107, 91, 149, 0.4);
+      z-index: 1000;
+      transition: transform 0.4s ease;
+      border: 5px solid #c8b6ff;
+    }
+
+    .success-message.show {
+      transform: translate(-50%, -50%) scale(1);
+    }
+
+    .success-message h2 {
+      color: #28a745;
+      font-size: 3rem;
+      margin-bottom: 15px;
+    }
+
+    .success-message p {
+      color: #666;
+      font-size: 1.4rem;
+      margin-bottom: 20px;
+    }
+
+    .success-message .stars {
+      font-size: 4rem;
+      margin-bottom: 20px;
+      animation: twinkle 1s infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.8; transform: scale(1.1); }
+    }
+
+    .btn {
+      background: linear-gradient(135deg, #ffd6e7 0%, #c8b6ff 100%);
+      color: #6b5b95;
+      border: none;
+      padding: 18px 50px;
+      font-size: 1.3rem;
+      border-radius: 35px;
+      cursor: pointer;
+      font-family: 'Quicksand', sans-serif;
+      font-weight: bold;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      box-shadow: 0 5px 20px rgba(107, 91, 149, 0.3);
+    }
+
+    .btn:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 40px rgba(107, 91, 149, 0.4);
+    }
+
+    .overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(107, 91, 149, 0.6);
+      z-index: 999;
+      display: none;
+    }
+
+    .overlay.show {
+      display: block;
+    }
+
+    .confetti {
+      position: fixed;
+      width: 15px;
+      height: 15px;
+      background: #ffd6e7;
+      animation: fall 3s linear forwards;
+      z-index: 1001;
+      border-radius: 3px;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(100vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+
+    .feedback {
+      font-size: 1.1rem;
+      margin-top: 10px;
+      padding: 10px 15px;
+      border-radius: 10px;
+      display: none;
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .feedback.correct {
+      background: #d4edda;
+      color: #155724;
+    }
+
+    .feedback.wrong {
+      background: #f8d7da;
+      color: #721c24;
+    }
+
+    @media (max-width: 1024px) {
+      .game-area {
+        grid-template-columns: 1fr;
+      }
+      
+      .fill-questions, .mc-questions {
+        grid-template-columns: 1fr;
+      }
+      
+      header h1 {
+        font-size: 2rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .card {
+        flex-direction: column;
+        text-align: center;
+      }
+      
+      .card-image {
+        width: 120px;
+        height: 120px;
+      }
+      
+      .tab-btn {
+        padding: 12px 20px;
+        font-size: 0.95rem;
+      }
+      
+      .game-info {
+        gap: 15px;
+      }
+      
+      .info-box {
+        padding: 10px 20px;
+        font-size: 0.95rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🌟 Present Continuous Practice 🌟</h1>
+      <p>Choose an activity and complete the exercises!</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('match')">🔗 Match Pairs</button>
+      <button class="tab-btn" onclick="switchTab('fill')">✏️ Fill in Blanks</button>
+      <button class="tab-btn" onclick="switchTab('multiple')">✅ Multiple Choice</button>
+    </div>
+
+    <div class="game-info">
+      <div class="info-box">
+        <span>⏱️</span>
+        <span id="timer">10:00</span>
+      </div>
+      <div class="info-box">
+        <span>✅</span>
+        <span id="score">0 / 0</span>
+      </div>
+      <div class="info-box">
+        <span>🔥</span>
+        <span id="streak">Streak: 0</span>
+      </div>
+    </div>
+
+    <!-- Tab 1: Match Pairs -->
+    <div id="tab-match" class="tab-content active">
+      <div class="game-area">
+        <div class="column" id="images-column">
+          <div class="column-title">🖼️ Pictures</div>
+        </div>
+        <div class="column" id="sentences-column">
+          <div class="column-title">📝 Sentences</div>
+        </div>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-match"></div>
+      </div>
+    </div>
+
+    <!-- Tab 2: Fill in Blanks -->
+    <div id="tab-fill" class="tab-content">
+      <div class="fill-questions" id="fill-questions"></div>
+      <div style="text-align: center; margin-top: 25px;">
+        <button class="check-btn" onclick="checkFillAnswers()">✓ Check Answers</button>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <!-- Tab 3: Multiple Choice -->
+    <div id="tab-multiple" class="tab-content">
+      <div class="mc-questions" id="mc-questions"></div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-mc"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay"></div>
+  <div class="success-message" id="success-message">
+    <div class="stars">⭐⭐⭐</div>
+    <h2>Excellent! 🎉</h2>
+    <p>You completed all exercises!</p>
+    <p>Time: <span id="final-time"></span></p>
+    <button class="btn" onclick="restartGame()">🔄 Play Again</button>
+  </div>
+
+  <script>
+    // Tab 1: Match Pairs - Basic picture to sentence matching
+    const matchData = [
+      { id: 1, image: 'https://image.qwenlm.ai/public_source/2848e1fc-bc4d-4a15-9100-6717a2abc169/19d5ab2bd-a1fb-4aac-b162-f5dd7ae0b31d.png', sentence: 'He is swimming.' },
+      { id: 2, image: 'https://image.qwenlm.ai/public_source/2848e1fc-bc4d-4a15-9100-6717a2abc169/1c6a311c4-f7cc-43e9-869c-3b231ffcb601.png', sentence: 'She is drawing.' },
+      { id: 3, image: 'https://image.qwenlm.ai/public_source/2848e1fc-bc4d-4a15-9100-6717a2abc169/172707336-1693-4edb-b258-e6e73e0d89b6.png', sentence: 'They are eating dinner.' },
+      { id: 4, image: 'https://image.qwenlm.ai/public_source/2848e1fc-bc4d-4a15-9100-6717a2abc169/114966b71-c877-46ee-a05e-ce443bf7c14a.png', sentence: 'The dog is sleeping.' },
+      { id: 5, image: 'https://image.qwenlm.ai/public_source/2848e1fc-bc4d-4a15-9100-6717a2abc169/170f51b0d-bc90-4f95-9589-7948c11382e2.png', sentence: 'The children are playing football.' },
+      { id: 6, image: 'https://image.qwenlm.ai/public_source/2848e1fc-bc4d-4a15-9100-6717a2abc169/1beac9b9f-b54b-45ef-8202-b0e8e4087a7a.png', sentence: 'The teacher is writing.' }
+    ];
+
+    // Tab 2: Fill in Blanks - Verb conjugation practice (DIFFERENT sentences)
+    const fillData = [
+      { id: 1, image: 'https://image.qwenlm.ai/public_source/2848e1fc-bc4d-4a15-9100-6717a2abc169/1a759a5eb-eb11-448c-82aa-983fe5f53237.png', sentence: 'Look! Maria ___ (dance) in her room.', answer: 'is dancing' },
+      { id: 2, image: 'https://image.qwenlm.ai/public_source/2848e1fc-bc4d-4a15-9100-6717a2abc169/14d12aecc-96ce-4104-a643-ae902b57c9ca.png', sentence: 'We ___ (watch) a funny movie now.', answer: 'are watching' },
+      { id: 3, image: 'https://image.qwenlm.ai/public_source/2848e1fc-bc4d-4a15-9100-6717a2abc169/186ce9c83-6a52-483b-aedb-182cd52d884e.png', sentence: 'My dad ___ (cook) breakfast in the kitchen.', answer: 'is cooking' },
+      { id: 4, image: 'https://image.qwenlm.ai/public_source/2848e1fc-bc4d-4a15-9100-6717a2abc169/16ee2258b-127f-465e-83e4-5ac672dbe5f9.png', sentence: 'The birds ___ (sing) in the tree.', answer: 'are singing' },
+      { id: 5, image: 'https://image.qwenlm.ai/public_source/2848e1fc-bc4d-4a15-9100-6717a2abc169/1aaef5eb9-950a-4bef-80a3-386a01a1270e.png', sentence: 'I ___ (read) an interesting book.', answer: 'am reading' },
+      { id: 6, image: 'https://image.qwenlm.ai/public_source/2848e1fc-bc4d-4a15-9100-6717a2abc169/1c6e2f88b-8cf3-4508-ab69-40bfe16e11c6.png', sentence: 'Sarah and Tom ___ (run) in the park.', answer: 'are running' }
+    ];
+
+    // Tab 3: Multiple Choice - Grammar structure focus (DIFFERENT sentences)
+    const mcData = [
+      { id: 1, image: 'https://image.qwenlm.ai/public_source/2848e1fc-bc4d-4a15-9100-6717a2abc169/15d683158-210d-4793-8c04-ca37d849e95a.png', question: 'What ___ you doing right now?', options: ['am', 'is', 'are', 'be'], correct: 2 },
+      { id: 2, image: 'https://image.qwenlm.ai/public_source/2848e1fc-bc4d-4a15-9100-6717a2abc169/1044fc33f-13ad-4d41-832d-e70447e40e07.png', question: 'She ___ listening to music at the moment.', options: ['am', 'is', 'are', 'be'], correct: 1 },
+      { id: 3, image: 'https://image.qwenlm.ai/public_source/2848e1fc-bc4d-4a15-9100-6717a2abc169/19436865c-a6a2-49cf-9aae-2e701f9e99d3.png', question: 'They ___ not studying now.', options: ['is', 'are', 'am', 'be'], correct: 1 },
+      { id: 4, image: 'https://image.qwenlm.ai/public_source/2848e1fc-bc4d-4a15-9100-6717a2abc169/1807db0f4-2dd5-4e91-9f16-408d7ffc26b4.png', question: '___ he playing video games?', options: ['Is', 'Are', 'Am', 'Be'], correct: 0 },
+      { id: 5, image: 'https://image.qwenlm.ai/public_source/2848e1fc-bc4d-4a15-9100-6717a2abc169/1d4cd9387-2cfb-4ccc-add7-08aceb07619e.png', question: 'The baby ___ crying because she is hungry.', options: ['is', 'are', 'am', 'be'], correct: 0 },
+      { id: 6, image: 'https://image.qwenlm.ai/public_source/2848e1fc-bc4d-4a15-9100-6717a2abc169/1a8179089-c2e1-4bcd-bc63-c02354c7debf.png', question: 'We ___ learning English this year.', options: ['is', 'are', 'am', 'be'], correct: 1 }
+    ];
+
+    let selectedImage = null;
+    let selectedSentence = null;
+    let matchedPairs = 0;
+    let streak = 0;
+    let timeLeft = 600;
+    let timerInterval;
+    let gameActive = true;
+    let currentTab = 'match';
+    let fillCorrect = 0;
+    let mcCorrect = 0;
+
+    function shuffleArray(array) {
+      const shuffled = [...array];
+      for (let i = shuffled.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+      }
+      return shuffled;
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+      
+      document.querySelector(`[onclick="switchTab('${tab}')"]`).classList.add('active');
+      document.getElementById(`tab-${tab}`).classList.add('active');
+      
+      currentTab = tab;
+      updateTotalScore();
+    }
+
+    function updateTotalScore() {
+      let total = 0;
+      let max = 0;
+      
+      if (currentTab === 'match') {
+        total = matchedPairs;
+        max = matchData.length;
+      } else if (currentTab === 'fill') {
+        total = fillCorrect;
+        max = fillData.length;
+      } else if (currentTab === 'multiple') {
+        total = mcCorrect;
+        max = mcData.length;
+      }
+      
+      document.getElementById('score').textContent = `${total} / ${max}`;
+    }
+
+    // Match Pairs Functions
+    function createMatchCards() {
+      const imgCol = document.getElementById('images-column');
+      const senCol = document.getElementById('sentences-column');
+      
+      imgCol.innerHTML = '<div class="column-title">🖼️ Pictures</div>';
+      senCol.innerHTML = '<div class="column-title">📝 Sentences</div>';
+      
+      shuffleArray(matchData).forEach((item, index) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.dataset.id = item.id;
+        card.dataset.type = 'image';
+        card.innerHTML = `<div class="card-number">${index + 1}</div><img src="${item.image}" class="card-image">`;
+        card.addEventListener('click', () => handleCardClick(card, 'image'));
+        imgCol.appendChild(card);
+      });
+      
+      shuffleArray(matchData).forEach((item, index) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.dataset.id = item.id;
+        card.dataset.type = 'sentence';
+        card.innerHTML = `<div class="card-number">${index + 1}</div><div class="card-text">${item.sentence}</div>`;
+        card.addEventListener('click', () => handleCardClick(card, 'sentence'));
+        senCol.appendChild(card);
+      });
+    }
+
+    function handleCardClick(card, type) {
+      if (!gameActive || card.classList.contains('matched')) return;
+
+      if (type === 'image') {
+        if (selectedImage) selectedImage.classList.remove('selected');
+        selectedImage = card;
+        card.classList.add('selected');
+      } else {
+        if (selectedSentence) selectedSentence.classList.remove('selected');
+        selectedSentence = card;
+        card.classList.add('selected');
+      }
+
+      if (selectedImage && selectedSentence) {
+        checkMatch();
+      }
+    }
+
+    function checkMatch() {
+      if (selectedImage.dataset.id === selectedSentence.dataset.id) {
+        selectedImage.classList.add('matched');
+        selectedSentence.classList.add('matched');
+        matchedPairs++;
+        streak++;
+        updateTotalScore();
+        updateProgress('match');
+        createConfetti(10);
+        selectedImage = null;
+        selectedSentence = null;
+        if (matchedPairs === matchData.length) checkAllComplete();
+      } else {
+        selectedImage.classList.add('wrong');
+        selectedSentence.classList.add('wrong');
+        streak = 0;
+        setTimeout(() => {
+          selectedImage?.classList.remove('selected', 'wrong');
+          selectedSentence?.classList.remove('selected', 'wrong');
+          selectedImage = null;
+          selectedSentence = null;
+        }, 800);
+      }
+    }
+
+    // Fill in Blanks Functions
+    function createFillQuestions() {
+      const container = document.getElementById('fill-questions');
+      container.innerHTML = '';
+      
+      fillData.forEach((item, index) => {
+        const div = document.createElement('div');
+        div.className = 'fill-question';
+        div.innerHTML = `
+          <img src="${item.image}" alt="Activity">
+          <p>${index + 1}. ${item.sentence}</p>
+          <input type="text" data-id="${item.id}" placeholder="Type your answer here..." autocomplete="off">
+          <div class="feedback" data-id="${item.id}"></div>
+        `;
+        container.appendChild(div);
+      });
+    }
+
+    function checkFillAnswers() {
+      fillCorrect = 0;
+      fillData.forEach(item => {
+        const input = document.querySelector(`input[data-id="${item.id}"]`);
+        const feedback = document.querySelector(`.feedback[data-id="${item.id}"]`);
+        const userAnswer = input.value.trim().toLowerCase();
+        
+        if (userAnswer === item.answer.toLowerCase()) {
+          input.classList.add('correct');
+          input.classList.remove('wrong');
+          feedback.textContent = '✓ Correct! Great job!';
+          feedback.className = 'feedback show correct';
+          fillCorrect++;
+        } else {
+          input.classList.add('wrong');
+          input.classList.remove('correct');
+          feedback.textContent = `✗ The correct answer is: ${item.answer}`;
+          feedback.className = 'feedback show wrong';
+        }
+      });
+      
+      updateTotalScore();
+      updateProgress('fill');
+      if (fillCorrect === fillData.length) checkAllComplete();
+    }
+
+    // Multiple Choice Functions
+    function createMCQuestions() {
+      const container = document.getElementById('mc-questions');
+      container.innerHTML = '';
+      
+      mcData.forEach((item, index) => {
+        const div = document.createElement('div');
+        div.className = 'mc-question';
+        div.innerHTML = `
+          <img src="${item.image}" alt="Activity">
+          <p>${index + 1}. ${item.question}</p>
+          <div class="mc-options" data-id="${item.id}">
+            ${item.options.map((opt, i) => `<div class="mc-option" data-correct="${i === item.correct}">${opt}</div>`).join('')}
+          </div>
+        `;
+        container.appendChild(div);
+      });
+      
+      document.querySelectorAll('.mc-option').forEach(option => {
+        option.addEventListener('click', function() {
+          if (this.parentElement.dataset.answered) return;
+          
+          const parent = this.parentElement;
+          parent.dataset.answered = 'true';
+          
+          if (this.dataset.correct === 'true') {
+            this.classList.add('correct');
+            mcCorrect++;
+            streak++;
+            createConfetti(10);
+          } else {
+            this.classList.add('wrong');
+            parent.querySelector('[data-correct="true"]').classList.add('correct');
+            streak = 0;
+          }
+          
+          updateTotalScore();
+          updateProgress('mc');
+          if (mcCorrect === mcData.length) checkAllComplete();
+        });
+      });
+    }
+
+    // Common Functions
+    function updateProgress(tab) {
+      let percentage = 0;
+      if (tab === 'match') percentage = (matchedPairs / matchData.length) * 100;
+      if (tab === 'fill') percentage = (fillCorrect / fillData.length) * 100;
+      if (tab === 'mc') percentage = (mcCorrect / mcData.length) * 100;
+      document.getElementById(`progress-${tab}`).style.width = `${percentage}%`;
+    }
+
+    function createConfetti(count = 15) {
+      const colors = ['#ffd6e7', '#c8b6ff', '#a8e6cf', '#ffeaa7', '#fab1a0'];
+      for (let i = 0; i < count; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        confetti.style.left = Math.random() * 100 + 'vw';
+        confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.animationDelay = Math.random() * 0.5 + 's';
+        document.body.appendChild(confetti);
+        setTimeout(() => confetti.remove(), 3000);
+      }
+    }
+
+    function startTimer() {
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        document.getElementById('timer').textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        
+        if (timeLeft <= 60) document.getElementById('timer').parentElement.style.background = '#ffeaa7';
+        if (timeLeft <= 30) document.getElementById('timer').parentElement.style.background = '#fab1a0';
+        
+        if (timeLeft <= 0) gameComplete();
+      }, 1000);
+    }
+
+    function checkAllComplete() {
+      const totalMax = matchData.length + fillData.length + mcData.length;
+      const totalCorrect = matchedPairs + fillCorrect + mcCorrect;
+      
+      if (totalCorrect >= totalMax - 2) {
+        setTimeout(gameComplete, 1000);
+      }
+    }
+
+    function gameComplete() {
+      gameActive = false;
+      clearInterval(timerInterval);
+      
+      const timeSpent = 600 - timeLeft;
+      const minutes = Math.floor(timeSpent / 60);
+      const seconds = timeSpent % 60;
+      document.getElementById('final-time').textContent = `${minutes}m ${seconds}s`;
+      
+      for (let i = 0; i < 50; i++) setTimeout(createConfetti, i * 100);
+      
+      document.getElementById('overlay').classList.add('show');
+      document.getElementById('success-message').classList.add('show');
+    }
+
+    function restartGame() {
+      document.getElementById('overlay').classList.remove('show');
+      document.getElementById('success-message').classList.remove('show');
+      
+      matchedPairs = 0;
+      fillCorrect = 0;
+      mcCorrect = 0;
+      streak = 0;
+      timeLeft = 600;
+      gameActive = true;
+      
+      document.querySelectorAll('.info-box').forEach(box => box.style.background = '');
+      document.getElementById('timer').textContent = '10:00';
+      document.querySelectorAll('.progress-fill').forEach(p => p.style.width = '0%');
+      
+      clearInterval(timerInterval);
+      
+      createMatchCards();
+      createFillQuestions();
+      createMCQuestions();
+      
+      updateTotalScore();
+      startTimer();
+    }
+
+    // Initialize
+    createMatchCards();
+    createFillQuestions();
+    createMCQuestions();
+    startTimer();
+  </script>
+</body>
+</html>
+
